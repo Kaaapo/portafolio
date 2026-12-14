@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#09090b" />
+    <title>Juan Camilo Barranco · Desarrollador Backend Java</title>
+    <meta
+      name="description"
+      content="Portafolio de Juan Camilo Barranco Tejada, desarrollador backend Java con más de 3 años construyendo microservicios con Spring Boot, WebFlux y RabbitMQ. Java backend developer portfolio."
+    />
+    <meta name="author" content="Juan Camilo Barranco Tejada" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Juan Camilo Barranco · Desarrollador Backend Java" />
+    <meta
+      property="og:description"
+      content="Microservicios con Spring Boot, WebFlux y RabbitMQ, arquitectura hexagonal, seguridad con JWT y RBAC. Tiene modo terminal."
+    />
+    <meta name="twitter:card" content="summary" />
+    <script>
+      // Evita el parpadeo: aplica el modo guardado antes de que cargue React.
+      try {
+        var p = new URLSearchParams(location.search)
+        var m = p.get('mode') || localStorage.getItem('portfolio:mode')
+        if (m === 'terminal') document.documentElement.dataset.mode = 'terminal'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

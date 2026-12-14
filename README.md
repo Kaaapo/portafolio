@@ -1,0 +1,29 @@
+# Portafolio · Juan Camilo Barranco Tejada
+
+Mi portafolio personal como desarrollador backend Java. Tiene dos modos de vista y dos idiomas:
+
+- **Moderno**: vista limpia con todo en su lugar (experiencia, proyectos, habilidades y contacto).
+- **Terminal**: una terminal interactiva con arranque estilo Spring Boot, sistema de archivos simulado (`ls`, `cd`, `cat`, `tree`), `curl` a una API de mentiras, `git log` con mi trayectoria, `neofetch`, autocompletado con Tab e historial.
+- **Español / English**, con detección del idioma del navegador.
+
+Se puede abrir directo en un modo o idioma con `?mode=terminal` y `?lang=en`. En el modo moderno, la tecla `` ` `` abre la terminal.
+
+## Stack
+
+React 19, TypeScript, Vite y Tailwind CSS 4. Sin backend: es un sitio estático.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # genera dist/
+```
+
+## Editar el contenido
+
+Todo el contenido del CV está en `src/data/content.ts` (español e inglés). Los dos modos leen de ahí, así que basta con cambiarlo en un solo lugar. Los textos de la interfaz están en `src/data/ui.ts` y los CV en PDF en `public/cv/`.
+
+## Despliegue
+
+En Vercel: importar el repositorio y desplegar; detecta Vite solo (build `npm run build`, salida `dist`).
