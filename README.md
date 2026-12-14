@@ -3,8 +3,8 @@
 Mi portafolio personal como desarrollador backend Java. Tiene dos modos de vista y dos idiomas:
 
 - **Moderno**: vista limpia con todo en su lugar (experiencia, proyectos, habilidades y contacto).
-- **Terminal**: una terminal interactiva con arranque estilo Spring Boot, sistema de archivos simulado (`ls`, `cd`, `cat`, `tree`), `curl` a una API de mentiras, `git log` con mi trayectoria, `neofetch`, autocompletado con Tab e historial.
-- **Español / English**, con detección del idioma del navegador.
+- **Terminal**: una terminal interactiva con arranque estilo Spring Boot, sistema de archivos simulado (`ls`, `cd`, `cat`, `tree`), `curl` a una API de mentiras, `git log` con mi trayectoria, `neofetch`, temas de color con `theme` (Matrix, ámbar, Dracula, Nord, Cyberpunk, papel), autocompletado con Tab e historial.
+- **Español / English**, con detección del idioma del navegador y una animación al cambiar de idioma.
 
 Se puede abrir directo en un modo o idioma con `?mode=terminal` y `?lang=en`. En el modo moderno, la tecla `` ` `` abre la terminal.
 

@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { links, type Content, type Job, type Lang, type Project } from '../../data/content'
 import { plain, Rich } from '../../lib/rich'
 import type { Mode } from '../../lib/prefs'
+import { isTheme, savedTheme, switchTheme, THEME_NAMES, THEMES, type ThemeName } from './themes'
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -271,8 +272,7 @@ function ProjectList({ env }: { env: Env }) {
         </div>
       ))}
       <p className="pt-1 text-term-dim">
-        {t('Detalle:', 'Details:')} <Cmd run="projects taskflow">projects taskflow</Cmd> · {t('más en', 'more on')}{' '}
-        <Ext href={links.github}>{links.githubLabel}</Ext>
+        {t('Detalle:', 'Details:')} <Cmd run="projects taskflow">projects taskflow</Cmd> · {t('en vivo:', 'live:')} <Cmd run="open taskflow">open taskflow</Cmd>
       </p>
     </div>
   )
@@ -304,7 +304,7 @@ function ProjectDetail({ p, env }: { p: Project; env: Env }) {
       </p>
       <p className="pt-1 text-term-dim">stack:</p>
       <Tags items={p.stack} />
-      <p className="pt-1 text-term-dim">{t('enlaces:', 'links:')}</p>
+      {p.links.length > 0 && <p className="pt-1 text-term-dim">{t('enlaces:', 'links:')}</p>}
       {p.links.map((l) => (
         <p key={l.href} className="pl-2">
           <span className="text-term-dim">↗ </span>
@@ -603,7 +603,7 @@ function apiResponse(path: string, env: Env): { status: number; body: unknown } 
         body: c.jobs.map((j) => ({ company: j.company, role: j.role, period: j.period, ...(j.mode ? { mode: j.mode } : {}), highlights: j.bullets.map(plain), stack: j.stack })),
       }
     case '/api/projects':
-      return { status: 200, body: c.projects.map((p) => ({ name: p.name, description: p.tagline, links: p.links.map((l) => l.href), stack: p.stack })) }
+      return { status: 200, body: c.projects.map((p) => ({ name: p.name, description: p.tagline, ...(p.links.length ? { url: p.links[0].href } : {}), stack: p.stack })) }
     case '/api/skills':
       return { status: 200, body: skillsJson(env) }
     case '/api/contact':
@@ -675,6 +675,7 @@ export const COMMANDS: CommandDef[] = [
   { name: 'gui', group: 'system', es: 'volver a la vista moderna', en: 'back to the modern view' },
   { name: 'date', group: 'system', es: 'fecha y hora en Neiva', en: 'date and time in Neiva' },
   { name: 'echo', group: 'system', es: 'repetir un texto', en: 'print text', usage: '<text>' },
+  { name: 'theme', group: 'fun', es: 'cambiar los colores de la terminal', en: 'change the terminal colors', usage: '[name|random]' },
   { name: 'neofetch', group: 'fun', es: 'resumen del "sistema"', en: 'system summary' },
   { name: 'curl', group: 'fun', es: 'consultar mi API', en: 'query my API', usage: '<endpoint>' },
   { name: 'git', group: 'fun', es: 'mi trayectoria como commits', en: 'my career as commits', usage: 'log [--oneline]' },
@@ -734,12 +735,43 @@ export function Welcome({ env }: { env: Env }) {
         {t('Escribe ', 'Type ')}
         <Cmd>help</Cmd>
         {t(' para ver los comandos, o empieza por: ', ' to see all commands, or start with: ')}
-        <Cmd>whoami</Cmd> <Dim>·</Dim> <Cmd>experience</Cmd> <Dim>·</Dim> <Cmd>projects</Cmd> <Dim>·</Dim> <Cmd>neofetch</Cmd>
+        <Cmd>whoami</Cmd> <Dim>·</Dim> <Cmd>experience</Cmd> <Dim>·</Dim> <Cmd>projects</Cmd> <Dim>·</Dim> <Cmd>neofetch</Cmd> <Dim>·</Dim> <Cmd>theme</Cmd>
       </p>
       <p className="text-term-dim">
         {t('¿Prefieres la vista normal? Escribe ', 'Prefer the regular view? Type ')}
         <Cmd>gui</Cmd>
         {t(' o usa el selector de arriba.', ' or use the switch at the top.')}
+      </p>
+    </div>
+  )
+}
+
+function ThemeList({ env }: { env: Env }) {
+  const t = tr(env)
+  const current = savedTheme()
+  return (
+    <div className="space-y-1">
+      <p className="text-term-dim">{t('Temas disponibles (haz clic o escribe theme <nombre>):', 'Available themes (click or type theme <name>):')}</p>
+      {THEME_NAMES.map((name) => {
+        const p = THEMES[name].palette
+        return (
+          <p key={name} className="flex flex-wrap items-center gap-x-3">
+            <span className="inline-flex overflow-hidden rounded-sm border border-term-line" aria-hidden="true">
+              {[p.bg, p.text, p.green, p.cyan, p.yellow, p.magenta].map((col, i) => (
+                <span key={i} className="inline-block h-3.5 w-3.5" style={{ background: col }} />
+              ))}
+            </span>
+            <span className="inline-block w-24">
+              <Cmd run={`theme ${name}`}>{name}</Cmd>
+            </span>
+            <Dim>{THEMES[name][env.lang]}</Dim>
+            {name === current && <span className="text-term-green">● {t('actual', 'current')}</span>}
+          </p>
+        )
+      })}
+      <p className="pt-1 text-term-dim">
+        {t('¿No te decides? ', "Can't decide? ")}
+        <Cmd>theme random</Cmd>
       </p>
     </div>
   )
@@ -955,6 +987,31 @@ export function execute(line: string, ctx: Ctx): Render | null {
       )
     case 'echo':
       return () => <p className="whitespace-pre-wrap">{arg}</p>
+    case 'theme':
+    case 'themes':
+    case 'color':
+    case 'colors': {
+      if (!arg || arg === 'list' || arg === 'ls') return (env) => <ThemeList env={env} />
+      let name = arg.toLowerCase()
+      if (name === 'random') {
+        const options = THEME_NAMES.filter((n) => n !== savedTheme())
+        name = options[Math.floor(Math.random() * options.length)]
+      }
+      if (!isTheme(name))
+        return (env) => (
+          <p>
+            <span className="text-term-red">theme: {arg}: {tr(env)('no existe', 'not found')}.</span> {tr(env)('Opciones:', 'Options:')} {THEME_NAMES.join(', ')}
+          </p>
+        )
+      const chosen: ThemeName = name
+      switchTheme(chosen)
+      return (env) => (
+        <p>
+          <span className="text-term-green">✔</span> {tr(env)('Tema', 'Theme')} <span className="text-term-yellow">{chosen}</span>
+          <Dim> — {THEMES[chosen][env.lang]}</Dim>
+        </p>
+      )
+    }
     case 'neofetch':
     case 'fastfetch':
       return (env) => <Neofetch env={env} />
@@ -1098,6 +1155,7 @@ export function complete(line: string, cwd: string): { line: string; options: st
   else if (cmd === 'lang' || cmd === 'cv') candidates = ['es', 'en']
   else if (cmd === 'curl') candidates = [...ENDPOINTS, '-v']
   else if (cmd === 'git') candidates = ['log', 'status', 'blame']
+  else if (['theme', 'themes', 'color', 'colors'].includes(cmd)) candidates = [...THEME_NAMES, 'random']
   else if (cmd === 'sudo') candidates = ['hire-me']
 
   const matches = candidates.filter((n) => n.startsWith(current))

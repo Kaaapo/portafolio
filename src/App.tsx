@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { usePrefs } from './lib/prefs'
 import ModernView from './components/modern/ModernView'
+import { LangFxOverlay } from './components/LangFx'
 
 // La terminal se carga aparte: quien solo ve el modo moderno no la descarga.
 const TerminalView = lazy(() => import('./components/terminal/TerminalView'))
@@ -32,6 +33,7 @@ export default function App() {
           <TerminalView />
         </Suspense>
       )}
+      <LangFxOverlay />
       {switchingTo && <div key={switchingTo} className={`mode-overlay to-${switchingTo}`} aria-hidden="true" />}
     </>
   )

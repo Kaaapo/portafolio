@@ -29,7 +29,7 @@ export function Hero() {
           </Reveal>
 
           <Reveal delay={80}>
-            <h1 className="mt-6 text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-white sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]">
+            <h1 className="mt-6 text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-white sm:text-6xl lg:text-[3.3rem] xl:text-[3.7rem]">
               Juan Camilo
               <br />
               Barranco Tejada

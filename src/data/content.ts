@@ -69,11 +69,7 @@ const sigmaStack = ['Java', 'Spring Boot', 'Spring Batch', 'AWS Lambda', 'JUnit 
 const freelanceStack = ['Java 21', 'JavaFX', 'SQLite', 'Apache POI', 'OpenPDF', 'jpackage']
 const taskflowStack = ['Java 21', 'Spring Boot 4', 'Spring Security', 'JPA/Hibernate', 'PostgreSQL', 'Flyway', 'React 19', 'Vite', 'TanStack Query', 'Tailwind CSS', 'shadcn/ui', 'Vitest', 'Docker', 'Cloudflare R2']
 
-const taskflowLinks = (live: string, back: string, front: string) => [
-  { label: live, href: 'https://dev.inmero.co/taskflow' },
-  { label: back, href: 'https://github.com/Server-IA/Task_backend' },
-  { label: front, href: 'https://github.com/Server-IA/Task_frontend' },
-]
+const taskflowLink = (label: string) => [{ label, href: 'https://dev.inmero.co/taskflow' }]
 
 const es: Content = {
   name: 'Juan Camilo Barranco Tejada',
@@ -169,7 +165,7 @@ const es: Content = {
         { value: '939', label: 'pruebas en Vitest' },
         { value: '4', label: 'importadores' },
       ],
-      links: taskflowLinks('Ver en vivo', 'Backend', 'Frontend'),
+      links: taskflowLink('Ver en vivo'),
     },
     {
       id: 'consultorio',
@@ -189,7 +185,7 @@ const es: Content = {
         { value: 'Diarias', label: 'copias de seguridad' },
         { value: 'Windows', label: 'instalador con jpackage' },
       ],
-      links: [{ label: 'Código', href: 'https://github.com/Kaaapo/appdesktop_consultorio' }],
+      links: [],
       note: 'Proyecto freelance',
     },
   ],
@@ -307,7 +303,7 @@ const en: Content = {
         { value: '939', label: 'Vitest tests' },
         { value: '4', label: 'importers' },
       ],
-      links: taskflowLinks('Live demo', 'Backend', 'Frontend'),
+      links: taskflowLink('Live demo'),
     },
     {
       id: 'consultorio',
@@ -327,7 +323,7 @@ const en: Content = {
         { value: 'Daily', label: 'automatic backups' },
         { value: 'Windows', label: 'installer via jpackage' },
       ],
-      links: [{ label: 'Code', href: 'https://github.com/Kaaapo/appdesktop_consultorio' }],
+      links: [],
       note: 'Freelance project',
     },
   ],

@@ -1,10 +1,11 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { usePrefs } from '../../lib/prefs'
 import { LangSwitch, ModeSwitch } from '../Switches'
-import { Banner, complete, execute, HOST, RunContext, Tree, USER, Welcome, type Ctx, type Entry, type Env } from './commands'
+import { applyTheme, clearTheme, savedTheme } from './themes'
+import { Banner, Cmd, complete, execute, HOST, RunContext, Tree, USER, Welcome, type Ctx, type Entry, type Env } from './commands'
 
 const BOOT_KEY = 'portfolio:booted'
-const QUICK = ['help', 'whoami', 'experience', 'projects', 'skills', 'contact', 'neofetch', 'curl', 'gui']
+const QUICK = ['help', 'whoami', 'experience', 'projects', 'skills', 'contact', 'theme', 'neofetch', 'curl', 'gui']
 const WINDOWS = ['about', 'experience', 'projects', 'skills', 'contact']
 
 type LogLine = { level: 'INFO' | 'WARN'; logger: string; msg: string }
@@ -58,6 +59,12 @@ export default function TerminalView() {
   const inputRef = useRef<HTMLInputElement>(null)
   const lastEntryRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
+
+  // El tema de colores elegido con `theme` solo aplica mientras se ve la terminal.
+  useLayoutEffect(() => {
+    applyTheme(savedTheme())
+    return () => clearTheme()
+  }, [])
 
   // Secuencia de arranque estilo Spring Boot (se puede saltar con cualquier tecla o clic).
   useEffect(() => {
@@ -388,6 +395,12 @@ function Sidebar({ lang }: { lang: 'es' | 'en' }) {
           <div className="flex justify-between">
             <dt className="text-term-dim">{es ? 'modalidad' : 'work mode'}</dt>
             <dd>{es ? 'remoto / híbrido' : 'remote / hybrid'}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-term-dim">{es ? 'tema' : 'theme'}</dt>
+            <dd>
+              <Cmd run="theme">{es ? 'cambiar' : 'change'}</Cmd>
+            </dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-term-dim">{es ? 'sesión' : 'session'}</dt>

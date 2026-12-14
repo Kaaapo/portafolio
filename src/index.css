@@ -60,7 +60,7 @@ body {
 }
 
 html[data-mode='terminal'] ::selection {
-  background: rgb(126 231 135 / 0.3);
+  background: color-mix(in srgb, var(--color-term-green) 30%, transparent);
 }
 
 @layer base {
@@ -130,7 +130,7 @@ html[data-mode='terminal'] ::selection {
   z-index: 50;
 }
 .crt-glow {
-  text-shadow: 0 0 6px rgb(126 231 135 / 0.35);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--color-term-green) 40%, transparent);
 }
 .term-scroll {
   scrollbar-width: thin;
@@ -329,5 +329,211 @@ html[data-mode='terminal'] ::selection {
   100% {
     opacity: 0;
     transform: translateY(8px) scale(0.92);
+  }
+}
+
+/* ---------- Cambio de idioma ---------- */
+/* Foto vieja: se desenfoca y sube. Foto nueva: entra desde abajo y se enfoca. */
+html[data-lang-switch='modern']::view-transition-old(root) {
+  animation: lang-out 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html[data-lang-switch='modern']::view-transition-new(root) {
+  animation: lang-in 0.5s cubic-bezier(0.2, 0.75, 0.2, 1) 0.06s both;
+}
+html[data-lang-switch='modern']::view-transition-group(site-header) {
+  animation-duration: 0.3s;
+}
+@keyframes lang-out {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(-14px) scale(0.99);
+  }
+}
+@keyframes lang-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(16px) scale(1.01);
+  }
+}
+
+/* Terminal: la pantalla se redibuja de arriba hacia abajo, como un monitor CRT. */
+html[data-lang-switch='terminal']::view-transition-old(root) {
+  animation: term-old 0.55s steps(10) both;
+}
+html[data-lang-switch='terminal']::view-transition-new(root) {
+  animation: term-new 0.55s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes term-old {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+    filter: brightness(0.6) saturate(0.5);
+  }
+}
+@keyframes term-new {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.lang-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lang-fx-sweep {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 38%, rgb(52 211 153 / 0.1) 46%, rgb(103 232 249 / 0.16) 50%, rgb(52 211 153 / 0.1) 54%, transparent 62%);
+  animation: lang-sweep 0.95s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+@keyframes lang-sweep {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(60%);
+  }
+}
+
+.lang-fx-chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(9 9 11 / 0.72);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 20px 60px -15px rgb(16 185 129 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  color: #fff;
+  font-size: 0.875rem;
+  animation: lang-chip 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes lang-chip {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.92);
+  }
+  18%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.97);
+  }
+}
+.lang-fx-code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+}
+.lang-fx-from {
+  color: rgb(161 161 170);
+  background: rgb(255 255 255 / 0.05);
+  text-decoration: line-through;
+  text-decoration-color: rgb(161 161 170 / 0.5);
+}
+.lang-fx-to {
+  color: #6ee7b7;
+  background: rgb(52 211 153 / 0.12);
+  animation: lang-code-in 0.5s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes lang-code-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+.lang-fx-name {
+  color: rgb(212 212 216);
+  animation: lang-code-in 0.5s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.lang-fx-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: #b7ffbf;
+  box-shadow:
+    0 0 18px 4px rgb(126 231 135 / 0.55),
+    0 -40px 60px -10px rgb(126 231 135 / 0.12);
+  animation: lang-scan 0.55s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes lang-scan {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100dvh);
+    opacity: 0;
+  }
+}
+.lang-fx-cmd {
+  position: absolute;
+  right: 1rem;
+  bottom: 2.6rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-term-line);
+  background: rgb(12 16 22 / 0.92);
+  color: var(--color-term-text);
+  font-size: 0.8rem;
+  box-shadow: 0 0 24px rgb(126 231 135 / 0.12);
+  animation: lang-cmd 1.15s ease both;
+}
+@keyframes lang-cmd {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Cambio de tema de la terminal: el nuevo color se expande desde el centro ---------- */
+html[data-theme-switch]::view-transition-old(root) {
+  animation: none;
+}
+html[data-theme-switch]::view-transition-new(root) {
+  animation: theme-reveal 0.7s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
   }
 }

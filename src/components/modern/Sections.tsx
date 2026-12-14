@@ -115,25 +115,6 @@ export function Projects() {
             <ProjectCard project={p} visual={<AgendaVisual />} badge={p.note} wide reverse />
           </Reveal>
         ))}
-        <Reveal className="mt-6">
-          <a
-            href={links.github}
-            target="_blank"
-            rel="noreferrer"
-            onMouseMove={spotlight}
-            className="spotlight group flex flex-col gap-4 rounded-2xl border border-dashed border-white/[0.12] p-6 transition-colors hover:border-emerald-400/40 sm:flex-row sm:items-center sm:p-8"
-          >
-            <GithubIcon className="size-9 shrink-0 text-zinc-500 transition-colors group-hover:text-white" />
-            <div className="flex-1">
-              <p className="flex items-center gap-1.5 text-lg font-semibold text-white">
-                {t.moreOnGithub}
-                <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-              </p>
-              <p className="mt-1 text-sm text-zinc-500">{t.moreOnGithubSub}</p>
-            </div>
-            <p className="font-mono text-sm text-emerald-400/80">{links.githubLabel}</p>
-          </a>
-        </Reveal>
       </div>
     </section>
   )
@@ -184,6 +165,7 @@ function ProjectCard({ project: p, visual, badge, wide = false, reverse = false 
           ))}
         </div>
 
+        {p.links.length > 0 && (
         <div className="mt-7 flex flex-wrap gap-2">
           {p.links.map((l, i) => (
             <a
@@ -195,12 +177,12 @@ function ProjectCard({ project: p, visual, badge, wide = false, reverse = false 
                 i === 0 ? 'bg-white text-zinc-950 hover:bg-emerald-300' : 'border border-white/15 text-zinc-200 hover:border-white/30 hover:bg-white/[0.04]'
               }`}
             >
-              {l.href.includes('github.com') && <GithubIcon className="size-3.5" />}
               {l.label}
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           ))}
         </div>
+        )}
       </div>
 
       <div className={wide ? (reverse ? 'order-1 self-center' : 'order-1 self-center lg:order-2') : 'order-1'}>
