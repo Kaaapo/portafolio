@@ -453,10 +453,10 @@ function Neofetch({ env }: { env: Env }) {
 const COMMITS: { hash: string; date: string; es: string; en: string; head?: boolean }[] = [
   { hash: 'f4c1d2a', date: 'Feb 2026', head: true, es: 'feat: empiezo como freelance — sistema de escritorio para un consultorio odontológico', en: 'feat: start freelancing — desktop system for a dental practice' },
   { hash: '9b7e310', date: 'Feb 2026', es: 'chore(avantech): cierro dos años de backend multi-tenant', en: 'chore(avantech): wrap up two years of multi-tenant backend' },
-  { hash: '3ad9c57', date: '2024–2026', es: 'perf(avantech): caché con Redis, ~70% menos tiempo de respuesta', en: 'perf(avantech): Redis caching, ~70% lower response times' },
-  { hash: 'c08e4b1', date: '2024–2026', es: 'ci(avantech): pipelines en Azure DevOps, despliegues de horas a <10 min', en: 'ci(avantech): Azure DevOps pipelines, deploys from hours to <10 min' },
+  { hash: '3ad9c57', date: '2024–2026', es: 'perf(avantech): caché con Redis y Spring Cache para mejorar los tiempos de respuesta', en: 'perf(avantech): Redis and Spring Cache to improve response times' },
+  { hash: 'c08e4b1', date: '2024–2026', es: 'ci(avantech): pipelines en Azure DevOps para compilar, probar y desplegar', en: 'ci(avantech): Azure DevOps pipelines to build, test and deploy' },
   { hash: '5e21f9d', date: 'Feb 2024', es: 'feat(avantech): microservicios hexagonales con Spring Boot, WebFlux y RabbitMQ', en: 'feat(avantech): hexagonal microservices with Spring Boot, WebFlux and RabbitMQ' },
-  { hash: '7f3a0c8', date: '2023', es: 'test(sigma): ~90% de cobertura (100% en dominio) con JUnit 5 y Testcontainers', en: 'test(sigma): ~90% coverage (100% domain) with JUnit 5 and Testcontainers' },
+  { hash: '7f3a0c8', date: '2023', es: 'test(sigma): pruebas de toda la capa de dominio con JUnit 5 y Testcontainers', en: 'test(sigma): full domain-layer tests with JUnit 5 and Testcontainers' },
   { hash: 'a62b4e9', date: 'Ene 2023', es: 'feat(sigma): sistema de maquinaria y nómina con Clean Architecture', en: 'feat(sigma): machinery & payroll system with Clean Architecture' },
   { hash: '1d0c0de', date: 'Oct 2022', es: 'init: diplomado en desarrollo de software @ MinTIC', en: 'init: diploma in software development @ MinTIC' },
 ]

@@ -69,7 +69,7 @@ export function Chip({ children, tone = 'default' }: { children: ReactNode; tone
   )
 }
 
-/** Cuenta desde 0 hasta el número de un texto como "~70%" o "<10 min". */
+/** Cuenta desde 0 hasta el número de un texto como "30+" o "939". */
 export function CountUp({ value }: { value: string }) {
   const match = value.match(/^(\D*)(\d+)(.*)$/)
   const ref = useRef<HTMLSpanElement>(null)

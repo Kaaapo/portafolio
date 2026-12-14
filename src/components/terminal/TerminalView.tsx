@@ -19,7 +19,7 @@ function bootLines(skillCount: number): LogLine[] {
     { level: 'INFO', logger: 'c.k.p.skills.SkillRegistry', msg: `Registered ${skillCount} skills in 8 groups` },
     { level: 'INFO', logger: 'c.k.p.security.SecurityConfig', msg: 'JWT + RBAC enabled. Role RECRUITER granted full read access' },
     { level: 'INFO', logger: 'o.s.a.r.c.CachingConnectionFactory', msg: 'Connected to amqp://opportunities@neiva:5672' },
-    { level: 'INFO', logger: 'c.k.p.cache.RedisCacheWarmer', msg: 'Cache warmed up: API response times -70%' },
+    { level: 'INFO', logger: 'c.k.p.cache.RedisCacheWarmer', msg: 'Redis cache warmed up for recurring queries' },
     { level: 'WARN', logger: 'c.k.p.coffee.CoffeeMonitor', msg: 'Coffee level below 30%. Refill recommended' },
     { level: 'INFO', logger: 'o.s.b.w.embedded.netty.NettyWebServer', msg: 'Netty started on port 443 (https)' },
     { level: 'INFO', logger: 'c.k.portfolio.PortfolioApplication', msg: 'Started PortfolioApplication in 1.337 seconds (process running for 1.42)' },
