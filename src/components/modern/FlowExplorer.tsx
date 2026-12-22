@@ -25,6 +25,7 @@ export function FlowExplorer({ flows }: { flows: Flow[] }) {
 
   return (
     <div>
+      <p className="mb-4 max-w-3xl text-sm text-mute">{t.flow.note}</p>
       <div role="group" aria-label={t.flow.operations} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {flows.map((f) => {
           const on = f.id === flowId
@@ -79,7 +80,6 @@ export function FlowExplorer({ flows }: { flows: Flow[] }) {
           </div>
         </div>
       </div>
-      <p className="mt-3 text-sm text-mute">{t.flow.note}</p>
     </div>
   )
 }

@@ -46,7 +46,7 @@ const es = {
     inside: 'dentro de',
     did: 'Lo que hice',
     stack: 'Con qué lo hice',
-    note: 'Rutas y datos de ejemplo.',
+    note: 'Es un pequeño ejemplo del trabajo que hice. Los flujos están simplificados, y las rutas, el código y los datos no son los reales.',
     legend: { request: 'petición', response: 'respuesta', async: 'evento, nadie espera' },
   },
 }
@@ -98,7 +98,7 @@ const en: UI = {
     inside: 'inside',
     did: 'What I did',
     stack: 'What I built it with',
-    note: 'Sample routes and data.',
+    note: 'This is a small example of the work I did. The flows are simplified, and the routes, code and data are not the real ones.',
     legend: { request: 'request', response: 'response', async: 'event, nobody waits' },
   },
 }
