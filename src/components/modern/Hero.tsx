@@ -1,126 +1,82 @@
-import { ArrowDown, ArrowRight, Download, Mail, MapPin, SquareTerminal } from 'lucide-react'
+import { ArrowRight, Download, Mail, MapPin, Phone, SquareTerminal } from 'lucide-react'
 import { usePrefs } from '../../lib/prefs'
 import { links } from '../../data/content'
 import { GithubIcon, LinkedinIcon } from '../icons'
-import { CountUp, Reveal } from './primitives'
+import { MethodBadge, Reveal, wrap } from './primitives'
 
 export function Hero() {
   const { c, t, lang, setMode } = usePrefs()
 
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
-      {/* fondo */}
-      <div className="bg-dots pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div
-        className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]"
-        aria-hidden="true"
-      />
+    <section id="top" className="bg-band-sky pt-28 pb-16 sm:pt-32 lg:pb-24">
+      <div className={`${wrap} grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.1fr_1fr]`}>
+        <Reveal>
+          <p className="inline-flex rounded bg-mint px-2.5 py-1 text-sm font-semibold text-mint-ink">{c.availability}</p>
 
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1 text-xs text-emerald-300">
-              <span className="relative flex size-2">
-                <span className="animate-pulse-ring absolute inline-flex size-full rounded-full bg-emerald-400" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-              </span>
-              {c.availability}
+          <h1 className="mt-5 text-[2.5rem] leading-[1.05] font-bold tracking-tight text-ink sm:text-6xl lg:text-[3.3rem] xl:text-[3.7rem]">
+            Juan Camilo
+            <br />
+            Barranco Tejada
+          </h1>
+
+          <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span className="font-semibold text-accent sm:text-lg">{c.role}</span>
+            <span className="inline-flex items-center gap-1 text-sm text-mute">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              Neiva, CO
             </span>
-          </Reveal>
+          </p>
 
-          <Reveal delay={80}>
-            <h1 className="mt-6 text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-white sm:text-6xl lg:text-[3.3rem] xl:text-[3.7rem]">
-              Juan Camilo
-              <br />
-              Barranco Tejada
-            </h1>
-          </Reveal>
+          <p className="mt-6 max-w-xl text-xl leading-snug font-medium text-ink sm:text-2xl">{c.tagline}</p>
+          <p className="mt-3 max-w-xl leading-relaxed text-body">{c.intro}</p>
 
-          <Reveal delay={160}>
-            <p className="mt-4 font-mono text-base text-zinc-400 sm:text-lg">
-              <span className="text-gradient font-semibold">{c.role}</span>
-              <span className="mx-2 text-zinc-700">/</span>
-              <span className="inline-flex items-center gap-1 text-sm">
-                <MapPin className="size-3.5" aria-hidden="true" />
-                Neiva, CO
-              </span>
-            </p>
-          </Reveal>
-
-          <Reveal delay={240}>
-            <p className="mt-7 max-w-xl text-xl leading-snug text-zinc-100 sm:text-2xl">{c.tagline}</p>
-            <p className="mt-4 max-w-xl leading-relaxed text-zinc-400">{c.intro}</p>
-          </Reveal>
-
-          <Reveal delay={320}>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a
-                href="#projects"
-                className="group inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-emerald-300"
-              >
-                {t.hero.seeProjects}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </a>
-              <a
-                href={links.cv[lang]}
-                download
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:border-white/30 hover:bg-white/[0.04]"
-              >
-                <Download className="size-4" aria-hidden="true" />
-                {t.hero.downloadCv}
-              </a>
-              <div className="flex items-center gap-1 sm:ml-2">
-                <IconLink href={links.github} label="GitHub">
-                  <GithubIcon className="size-[18px]" />
-                </IconLink>
-                <IconLink href={links.linkedin} label="LinkedIn">
-                  <LinkedinIcon className="size-[17px]" />
-                </IconLink>
-                <IconLink href={`mailto:${links.email}`} label="Email">
-                  <Mail className="size-[18px]" aria-hidden="true" />
-                </IconLink>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={400}>
-            <button
-              type="button"
-              onClick={() => setMode('terminal')}
-              className="group mt-8 inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-zinc-500 transition-colors hover:text-emerald-300"
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href="#projects" className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-page transition-colors hover:bg-ink">
+              {t.hero.seeProjects}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+            <a
+              href={links.cv[lang]}
+              download
+              className="inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink"
             >
-              <SquareTerminal className="size-4" aria-hidden="true" />
-              {t.hero.terminalHint}
-              <kbd className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-400 group-hover:border-emerald-400/30">`</kbd>
-            </button>
-          </Reveal>
-        </div>
+              <Download className="size-4" aria-hidden="true" />
+              {t.hero.downloadCv}
+            </a>
+          </div>
 
-        <Reveal delay={200}>
-          <ApiCard />
+          <div className="mt-5 -ml-2.5 flex items-center gap-1">
+            <IconLink href={links.github} label="GitHub">
+              <GithubIcon className="size-[18px]" />
+            </IconLink>
+            <IconLink href={links.linkedin} label="LinkedIn">
+              <LinkedinIcon className="size-[17px]" />
+            </IconLink>
+            <IconLink href={`mailto:${links.email}`} label={links.email}>
+              <Mail className="size-[18px]" aria-hidden="true" />
+            </IconLink>
+            <IconLink href={links.phone} label={links.phoneLabel}>
+              <Phone className="size-[17px]" aria-hidden="true" />
+            </IconLink>
+          </div>
         </Reveal>
-      </div>
 
-      {/* métricas */}
-      <div className="relative mx-auto mt-16 max-w-6xl px-5 sm:mt-24 sm:px-8">
-        <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] lg:grid-cols-4">
-          {c.stats.map((s, i) => (
-            <Reveal
-              key={s.label}
-              delay={i * 90}
-              className={`p-5 sm:p-7 ${i % 2 === 1 ? 'border-l border-white/[0.07]' : ''} ${i >= 2 ? 'border-t border-white/[0.07] lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
-            >
-              <dt className="sr-only">{s.label}</dt>
-              <dd className="font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                <CountUp value={s.value} />
-              </dd>
-              <dd className="mt-1.5 text-sm text-zinc-500">{s.label}</dd>
-            </Reveal>
-          ))}
-        </dl>
-        <a href="#about" className="mx-auto mt-10 hidden w-fit text-zinc-600 transition-colors hover:text-zinc-300 sm:block" aria-label={t.nav.about}>
-          <ArrowDown className="size-5 animate-bounce" aria-hidden="true" />
-        </a>
+        <Reveal delay={100}>
+          <ApiCard />
+          <div className="mt-4 flex items-center gap-4 rounded-xl bg-sky px-5 py-4 text-ink">
+            <p className="font-mono text-4xl font-bold tracking-tight">{c.years.value}</p>
+            <p className="text-lg leading-tight font-medium">{c.years.label}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMode('terminal')}
+            className="group mt-4 inline-flex cursor-pointer items-center gap-2 text-left text-sm text-body transition-colors hover:text-accent"
+          >
+            <SquareTerminal className="size-4 shrink-0" aria-hidden="true" />
+            {t.hero.terminalHint}
+            <kbd className="hidden rounded border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink sm:inline">T</kbd>
+          </button>
+        </Reveal>
       </div>
     </section>
   )
@@ -134,7 +90,7 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
       rel="noreferrer"
       aria-label={label}
       title={label}
-      className="grid size-10 place-items-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+      className="grid size-10 place-items-center rounded-lg text-body transition-colors hover:bg-surface hover:text-accent"
     >
       {children}
     </a>
@@ -155,59 +111,49 @@ function ApiCard() {
   ]
 
   return (
-    <div className="relative">
-      <div className="absolute -inset-px rounded-2xl bg-gradient-to-br from-emerald-400/30 via-white/5 to-cyan-400/20" aria-hidden="true" />
-      <div className="relative overflow-hidden rounded-2xl bg-zinc-950/95 font-mono text-[12.5px] shadow-2xl shadow-emerald-950/40 sm:text-[13px]">
-        <div className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-3">
-          <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-300">GET</span>
-          <span className="truncate text-zinc-400">
-            /api/v1/developers/<span className="text-zinc-200">juan-camilo</span>
-          </span>
-        </div>
-        <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-2 text-[11px]">
-          <span className="text-emerald-400">● 200 OK</span>
-          <span className="text-zinc-600">·</span>
-          <span className="text-zinc-500">12 ms</span>
-          <span className="text-zinc-600">·</span>
-          <span className="text-zinc-500">application/json</span>
-        </div>
-        <pre className="overflow-x-auto px-4 py-4 leading-6 whitespace-pre-wrap break-words sm:whitespace-pre">
-          <code>
-            <span className="text-zinc-500">{'{'}</span>
-            {'\n'}
-            {body.map(([k, v], i) => (
-              <span key={k}>
-                {'  '}
-                <span className="text-cyan-300">"{k}"</span>
-                <span className="text-zinc-500">: </span>
-                <JsonValue v={v} />
-                {i < body.length - 1 && <span className="text-zinc-500">,</span>}
-                {'\n'}
-              </span>
-            ))}
-            <span className="text-zinc-500">{'}'}</span>
-            <span className="animate-blink ml-0.5 inline-block h-4 w-2 translate-y-0.5 bg-emerald-400/80" />
-          </code>
-        </pre>
+    <div className="overflow-hidden rounded-xl border border-line-strong bg-surface font-mono text-[12.5px]">
+      <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
+        <MethodBadge method="GET" />
+        <span className="truncate text-body">
+          /api/v1/developers/<span className="font-semibold text-ink">juan-camilo</span>
+        </span>
       </div>
+      <div className="flex items-center gap-4 border-b border-line bg-ground px-4 py-2 text-[11.5px] text-mute">
+        <span className="font-semibold text-mint-ink">200 OK</span>
+        <span>12 ms</span>
+        <span>application/json</span>
+      </div>
+      <pre className="px-4 py-4 leading-6 break-words whitespace-pre-wrap text-mute">
+        <code>
+          {'{\n'}
+          {body.map(([k, v], i) => (
+            // Sangría francesa: si un valor no cabe, continúa alineado bajo su clave.
+            <span key={k} className="block pl-[4ch] -indent-[2ch]">
+              <span className="text-accent">"{k}"</span>: <JsonValue v={v} />
+              {i < body.length - 1 && ','}
+            </span>
+          ))}
+          {'}'}
+        </code>
+      </pre>
     </div>
   )
 }
 
 function JsonValue({ v }: { v: string | string[] | boolean }) {
-  if (typeof v === 'boolean') return <span className="text-orange-300">{String(v)}</span>
+  if (typeof v === 'boolean') return <span className="text-peach-ink">{String(v)}</span>
   if (Array.isArray(v))
     return (
       <>
-        <span className="text-zinc-500">[</span>
+        [
         {v.map((item, i) => (
           <span key={item}>
-            <span className="text-emerald-300">"{item}"</span>
-            {i < v.length - 1 && <span className="text-zinc-500">, </span>}
+            <span className="text-mint-ink">"{item}"</span>
+            {i < v.length - 1 && ', '}
           </span>
         ))}
-        <span className="text-zinc-500">]</span>
+        ]
       </>
     )
-  return <span className="text-emerald-300">"{v}"</span>
+  return <span className="text-mint-ink">"{v}"</span>
 }

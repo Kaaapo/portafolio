@@ -1,6 +1,8 @@
 // Temas de color de la terminal. Cada tema reemplaza las variables --color-term-*
 // que usan las clases de Tailwind (text-term-green, bg-term-bg, etc.).
 
+import { useSyncExternalStore } from 'react'
+
 type Palette = {
   bg: string
   panel: string
@@ -36,12 +38,12 @@ export const THEMES: Record<ThemeName, { es: string; en: string; palette: Palett
   dracula: {
     es: 'oscuro y elegante',
     en: 'dark and stylish',
-    palette: { bg: '#21222c', panel: '#282a36', line: '#343746', text: '#f8f8f2', dim: '#6272a4', green: '#50fa7b', cyan: '#8be9fd', yellow: '#f1fa8c', magenta: '#ff79c6', red: '#ff5555', orange: '#ffb86c' },
+    palette: { bg: '#21222c', panel: '#282a36', line: '#343746', text: '#f8f8f2', dim: '#8492c4', green: '#50fa7b', cyan: '#8be9fd', yellow: '#f1fa8c', magenta: '#ff79c6', red: '#ff5555', orange: '#ffb86c' },
   },
   nord: {
     es: 'frío, como Neiva nunca',
     en: 'arctic, unlike Neiva',
-    palette: { bg: '#2e3440', panel: '#3b4252', line: '#434c5e', text: '#d8dee9', dim: '#7b88a1', green: '#a3be8c', cyan: '#88c0d0', yellow: '#ebcb8b', magenta: '#b48ead', red: '#bf616a', orange: '#d08770' },
+    palette: { bg: '#2e3440', panel: '#3b4252', line: '#434c5e', text: '#d8dee9', dim: '#98a5bd', green: '#a3be8c', cyan: '#88c0d0', yellow: '#ebcb8b', magenta: '#b48ead', red: '#bf616a', orange: '#d08770' },
   },
   cyberpunk: {
     es: 'neón de Night City',
@@ -51,7 +53,7 @@ export const THEMES: Record<ThemeName, { es: string; en: string; palette: Palett
   paper: {
     es: 'claro, para los valientes',
     en: 'light mode, for the brave',
-    palette: { bg: '#fdf6e3', panel: '#f3ecd6', line: '#e2d9bf', text: '#3d4f55', dim: '#93a1a1', green: '#5f7d00', cyan: '#1f73b7', yellow: '#a77d00', magenta: '#c42f7d', red: '#d03b38', orange: '#c2521a' },
+    palette: { bg: '#fdf6e3', panel: '#f3ecd6', line: '#e2d9bf', text: '#3d4f55', dim: '#677577', green: '#5f7d00', cyan: '#1f73b7', yellow: '#a77d00', magenta: '#c42f7d', red: '#d03b38', orange: '#c2521a' },
   },
 }
 
@@ -60,11 +62,11 @@ const KEY = 'portfolio:term-theme'
 
 export function savedTheme(): ThemeName {
   const t = localStorage.getItem(KEY) as ThemeName | null
-  return t && t in THEMES ? t : 'default'
+  return t && isTheme(t) ? t : 'default'
 }
 
 export function isTheme(name: string): name is ThemeName {
-  return name in THEMES
+  return Object.hasOwn(THEMES, name)
 }
 
 /** Aplica las variables del tema en <html>. */
@@ -85,16 +87,35 @@ export function clearTheme() {
   root.style.colorScheme = ''
 }
 
-type ViewTransitionDoc = Document & { startViewTransition?: (cb: () => void) => unknown }
+const listeners = new Set<() => void>()
+const subscribe = (cb: () => void) => {
+  listeners.add(cb)
+  return () => void listeners.delete(cb)
+}
+
+/** Tema actual; quien lo use se actualiza al cambiarlo. */
+export const useTheme = () => useSyncExternalStore(subscribe, savedTheme)
+
+type ViewTransitionDoc = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+let switchId = 0
 
 /** Cambia de tema con una transición suave y lo guarda. */
 export function switchTheme(name: ThemeName) {
   localStorage.setItem(KEY, name)
+  listeners.forEach((cb) => cb())
   const doc = document as ViewTransitionDoc
+  const root = document.documentElement
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (doc.startViewTransition && !reduce) {
-    document.documentElement.dataset.themeSwitch = ''
-    const t = doc.startViewTransition(() => applyTheme(name)) as { finished?: Promise<void> }
-    t.finished?.finally(() => delete document.documentElement.dataset.themeSwitch)
-  } else applyTheme(name)
+  if (!doc.startViewTransition || reduce) return applyTheme(name)
+  // Si se cambian dos temas seguidos, solo el último limpia la marca de la animación.
+  const id = ++switchId
+  root.dataset.themeSwitch = ''
+  doc
+    .startViewTransition(() => {
+      // Se pudo salir de la terminal antes de que empezara la transición.
+      if (root.dataset.mode === 'terminal') applyTheme(name)
+    })
+    .finished.finally(() => {
+      if (id === switchId) delete root.dataset.themeSwitch
+    })
 }

@@ -4,7 +4,7 @@ import { About, Contact, Experience, Footer, Projects, Skills } from './Sections
 
 export default function ModernView() {
   return (
-    <div className="min-h-dvh bg-zinc-950">
+    <div className="min-h-dvh bg-page">
       <Header />
       <main>
         <Hero />

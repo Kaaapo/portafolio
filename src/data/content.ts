@@ -5,6 +5,8 @@ export type Lang = 'es' | 'en'
 
 export const links = {
   email: 'juancamilobarrancotejada@gmail.com',
+  phone: 'tel:+573222695895',
+  phoneLabel: '+57 322 269 5895',
   linkedin: 'https://www.linkedin.com/in/juancamilobarrancotejada',
   linkedinLabel: 'linkedin.com/in/juancamilobarrancotejada',
   github: 'https://github.com/Kaaapo',
@@ -54,7 +56,7 @@ export type Content = {
   availability: string
   tagline: string
   intro: string
-  stats: Stat[]
+  years: Stat
   about: string[]
   facts: Fact[]
   jobs: Job[]
@@ -69,8 +71,6 @@ const sigmaStack = ['Java', 'Spring Boot', 'Spring Batch', 'AWS Lambda', 'JUnit 
 const freelanceStack = ['Java 21', 'JavaFX', 'SQLite', 'Apache POI', 'OpenPDF', 'jpackage']
 const taskflowStack = ['Java 21', 'Spring Boot 4', 'Spring Security', 'JPA/Hibernate', 'PostgreSQL', 'Flyway', 'React 19', 'Vite', 'TanStack Query', 'Tailwind CSS', 'shadcn/ui', 'Vitest', 'Docker', 'Cloudflare R2']
 
-const taskflowLink = (label: string) => [{ label, href: 'https://dev.inmero.co/taskflow' }]
-
 const es: Content = {
   name: 'Juan Camilo Barranco Tejada',
   firstName: 'Juan Camilo',
@@ -80,12 +80,7 @@ const es: Content = {
   tagline: 'Construyo backends en Java rápidos, seguros y bien probados.',
   intro:
     'Más de 3 años diseñando microservicios multi-tenant con Spring Boot, WebFlux y RabbitMQ: arquitectura hexagonal, seguridad con JWT y RBAC, y pipelines de CI/CD que automatizan compilación, pruebas y despliegue.',
-  stats: [
-    { value: '3+', label: 'años de experiencia' },
-    { value: '30+', label: 'componentes reutilizables en React' },
-    { value: '47', label: 'permisos granulares en TaskFlow' },
-    { value: '939', label: 'pruebas automatizadas en TaskFlow' },
-  ],
+  years: { value: '3+', label: 'años de experiencia' },
   about: [
     'Soy desarrollador backend Java de **Neiva, Colombia**. Llevo más de 3 años construyendo plataformas multi-tenant con **microservicios en Spring Boot**, servicios reactivos con **Spring WebFlux** y comunicación orientada a eventos con **RabbitMQ**.',
     'Me importa que el código se pueda mantener y que aguante: aplico **arquitectura hexagonal** y **Clean Architecture**, aseguro las APIs con **Spring Security (JWT, RBAC)** y respaldo lo que construyo con pruebas automatizadas (**JUnit 5, Mockito, Testcontainers**). Cuando hace falta, también construyo el frontend con **React**.',
@@ -165,7 +160,7 @@ const es: Content = {
         { value: '939', label: 'pruebas en Vitest' },
         { value: '4', label: 'importadores' },
       ],
-      links: taskflowLink('Ver en vivo'),
+      links: [],
     },
     {
       id: 'consultorio',
@@ -218,12 +213,7 @@ const en: Content = {
   tagline: 'I build fast, secure, well-tested Java backends.',
   intro:
     '3+ years designing multi-tenant microservices with Spring Boot, WebFlux and RabbitMQ: hexagonal architecture, JWT and RBAC security, and CI/CD pipelines that automate builds, tests and deployments.',
-  stats: [
-    { value: '3+', label: 'years of experience' },
-    { value: '30+', label: 'reusable React components' },
-    { value: '47', label: 'granular permissions in TaskFlow' },
-    { value: '939', label: 'automated tests in TaskFlow' },
-  ],
+  years: { value: '3+', label: 'years of experience' },
   about: [
     "I'm a Java backend developer from **Neiva, Colombia**. For 3+ years I've been building multi-tenant platforms with **Spring Boot microservices**, reactive services with **Spring WebFlux** and event-driven communication with **RabbitMQ**.",
     'I care about code that lasts and holds up under load: I apply **hexagonal** and **clean architecture**, secure APIs with **Spring Security (JWT, RBAC)** and back what I build with automated tests (**JUnit 5, Mockito, Testcontainers**). When needed, I also build the frontend with **React**.',
@@ -303,7 +293,7 @@ const en: Content = {
         { value: '939', label: 'Vitest tests' },
         { value: '4', label: 'importers' },
       ],
-      links: taskflowLink('Live demo'),
+      links: [],
     },
     {
       id: 'consultorio',

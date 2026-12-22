@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { links, type Content, type Job, type Lang, type Project } from '../../data/content'
 import { plain, Rich } from '../../lib/rich'
 import type { Mode } from '../../lib/prefs'
-import { isTheme, savedTheme, switchTheme, THEME_NAMES, THEMES, type ThemeName } from './themes'
+import { isTheme, savedTheme, switchTheme, THEME_NAMES, THEMES, useTheme, type ThemeName } from './themes'
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -58,7 +58,7 @@ function Ext({ href, children, download = false }: { href: string; children: Rea
   return (
     <a
       href={href}
-      target={download ? undefined : '_blank'}
+      target={download || !href.startsWith('http') ? undefined : '_blank'}
       rel="noreferrer"
       download={download || undefined}
       onClick={(e) => e.stopPropagation()}
@@ -159,12 +159,45 @@ const LOGO = String.raw`     ██╗ ██████╗
 ╚█████╔╝╚██████╗
  ╚════╝  ╚═════╝`
 
-export function Banner() {
+const CELL_W = 6
+const CELL_H = 12
+// Trazos de cada carácter de caja dentro de una celda de 6×12.
+const BOX: Record<string, string> = {
+  '═': 'M0 5h6M0 7h6',
+  '║': 'M2 0v12M4 0v12',
+  '╔': 'M2 12V5h4M4 12V7h2',
+  '╗': 'M0 5h4v7M0 7h2v5',
+  '╚': 'M2 0v7h4M4 0v5h2',
+  '╝': 'M4 0v7H0M2 0v5H0',
+}
+
+/**
+ * Dibuja el arte ASCII como SVG. La fuente no trae los caracteres de caja y cada sistema los
+ * reemplaza con otra de distinto ancho, así que como texto las letras salen deformadas.
+ */
+function AsciiArt({ art, label, className = '' }: { art: string; label: string; className?: string }) {
+  const rows = art.split('\n')
+  const cols = Math.max(...rows.map((r) => r.length))
+  let blocks = ''
+  const lines: ReactNode[] = []
+  rows.forEach((row, y) => {
+    for (const run of row.matchAll(/█+/g)) blocks += `M${run.index * CELL_W} ${y * CELL_H}h${run[0].length * CELL_W}v${CELL_H}h-${run[0].length * CELL_W}z`
+    ;[...row].forEach((ch, x) => {
+      if (BOX[ch]) lines.push(<path key={`${x}-${y}`} d={BOX[ch]} transform={`translate(${x * CELL_W} ${y * CELL_H})`} />)
+    })
+  })
   return (
-    <div className="ascii">
-      <pre className="crt-glow text-term-green">{BANNER}</pre>
-    </div>
+    <svg role="img" aria-label={label} viewBox={`0 0 ${cols * CELL_W} ${rows.length * CELL_H}`} className={`crt-glow-svg block h-auto text-term-green ${className}`}>
+      <path d={blocks} fill="currentColor" />
+      <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.75">
+        {lines}
+      </g>
+    </svg>
   )
+}
+
+export function Banner() {
+  return <AsciiArt art={BANNER} label="Juan Camilo" className="w-full max-w-[620px]" />
 }
 
 // ---------------------------------------------------------------------------
@@ -272,7 +305,7 @@ function ProjectList({ env }: { env: Env }) {
         </div>
       ))}
       <p className="pt-1 text-term-dim">
-        {t('Detalle:', 'Details:')} <Cmd run="projects taskflow">projects taskflow</Cmd> · {t('en vivo:', 'live:')} <Cmd run="open taskflow">open taskflow</Cmd>
+        {t('Detalle:', 'Details:')} <Cmd run="projects taskflow">projects taskflow</Cmd>
       </p>
     </div>
   )
@@ -371,6 +404,7 @@ function Contact({ env, intro }: { env: Env; intro?: ReactNode }) {
   const t = tr(env)
   const rows: [string, ReactNode][] = [
     ['email', <Ext href={`mailto:${links.email}`}>{links.email}</Ext>],
+    [t('teléfono', 'phone'), <Ext href={links.phone}>{links.phoneLabel}</Ext>],
     ['linkedin', <Ext href={links.linkedin}>{links.linkedinLabel}</Ext>],
     ['github', <Ext href={links.github}>{links.githubLabel}</Ext>],
     [
@@ -429,7 +463,7 @@ function Neofetch({ env }: { env: Env }) {
   const colors = ['bg-term-red', 'bg-term-green', 'bg-term-yellow', 'bg-term-cyan', 'bg-term-magenta', 'bg-term-orange', 'bg-term-text']
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
-      <pre className="crt-glow shrink-0 text-term-green">{LOGO}</pre>
+      <AsciiArt art={LOGO} label="JC" className="w-36 shrink-0 self-start" />
       <div>
         <p>
           <span className="text-term-green">{USER}</span>@<span className="text-term-green">{HOST}</span>
@@ -534,7 +568,7 @@ export function resolvePath(cwd: string, arg = ''): string {
   return ['~', ...stack].join('/')
 }
 
-const isDir = (p: string) => p in DIRS
+const isDir = (p: string) => Object.hasOwn(DIRS, p)
 const cvHref = (path: string) => (path.endsWith('cv-en.pdf') ? links.cv.en : links.cv.es)
 
 function Listing({ path }: { path: string }) {
@@ -562,7 +596,7 @@ export function Tree() {
       const dir = name.endsWith('/')
       lines.push(
         <p key={full}>
-          <span className="text-term-dim">
+          <span className="whitespace-pre text-term-dim">
             {prefix}
             {last ? '└── ' : '├── '}
           </span>
@@ -589,7 +623,7 @@ export function Tree() {
 
 const ENDPOINTS = ['/api/profile', '/api/experience', '/api/projects', '/api/skills', '/api/contact', '/actuator/health']
 
-function apiResponse(path: string, env: Env): { status: number; body: unknown } {
+function apiResponse(path: string, env: Env, at: Date): { status: number; body: unknown } {
   const { c } = env
   switch (path) {
     case '/api/profile':
@@ -607,20 +641,20 @@ function apiResponse(path: string, env: Env): { status: number; body: unknown } 
     case '/api/skills':
       return { status: 200, body: skillsJson(env) }
     case '/api/contact':
-      return { status: 200, body: { email: links.email, linkedin: links.linkedin, github: links.github, cv: links.cv[env.lang] } }
+      return { status: 200, body: { email: links.email, phone: links.phoneLabel, linkedin: links.linkedin, github: links.github, cv: links.cv[env.lang] } }
     case '/actuator/health':
       return { status: 200, body: { status: 'UP', components: { coffee: { status: 'UP' }, motivation: { status: 'UP' }, openToWork: { status: 'UP' } } } }
     case '/coffee':
       return { status: 418, body: { status: 418, error: "I'm a teapot", message: tr(env)('Prueba con un tinto en Neiva.', 'Try a tinto in Neiva instead.') } }
     default:
-      return { status: 404, body: { timestamp: new Date().toISOString(), status: 404, error: 'Not Found', path } }
+      return { status: 404, body: { timestamp: at.toISOString(), status: 404, error: 'Not Found', path } }
   }
 }
 
 const STATUS_TEXT: Record<number, string> = { 200: 'OK', 404: 'Not Found', 418: "I'm a teapot" }
 
-function Curl({ path, env, verbose }: { path: string; env: Env; verbose: boolean }) {
-  const { status, body } = apiResponse(path, env)
+function Curl({ path, env, verbose, at }: { path: string; env: Env; verbose: boolean; at: Date }) {
+  const { status, body } = apiResponse(path, env, at)
   const ok = status < 400
   return (
     <div>
@@ -666,7 +700,7 @@ export const COMMANDS: CommandDef[] = [
   { name: 'cd', group: 'files', es: 'cambiar de carpeta', en: 'change directory', usage: '<dir>' },
   { name: 'cat', group: 'files', es: 'ver un archivo', en: 'print a file', usage: '<file>' },
   { name: 'tree', group: 'files', es: 'ver todo el árbol', en: 'show the whole tree' },
-  { name: 'open', group: 'files', es: 'abrir enlace o archivo', en: 'open a link or file', usage: '<github|linkedin|taskflow|file>' },
+  { name: 'open', group: 'files', es: 'abrir enlace o archivo', en: 'open a link or file', usage: '<github|linkedin|phone|file>' },
   { name: 'pwd', group: 'files', es: 'carpeta actual', en: 'current directory' },
   { name: 'help', group: 'system', es: 'esta ayuda', en: 'this help' },
   { name: 'clear', group: 'system', es: 'limpiar la pantalla (Ctrl+L)', en: 'clear the screen (Ctrl+L)' },
@@ -748,7 +782,7 @@ export function Welcome({ env }: { env: Env }) {
 
 function ThemeList({ env }: { env: Env }) {
   const t = tr(env)
-  const current = savedTheme()
+  const current = useTheme()
   return (
     <div className="space-y-1">
       <p className="text-term-dim">{t('Temas disponibles (haz clic o escribe theme <nombre>):', 'Available themes (click or type theme <name>):')}</p>
@@ -798,8 +832,14 @@ function download(href: string) {
 const OPEN_TARGETS: Record<string, string> = {
   github: links.github,
   linkedin: links.linkedin,
-  taskflow: 'https://dev.inmero.co/taskflow',
   email: `mailto:${links.email}`,
+  phone: links.phone,
+}
+
+/** Abre un enlace. Los mailto: y tel: van en la misma pestaña para no dejar una en blanco. */
+function openLink(href: string) {
+  if (/^(mailto|tel):/.test(href)) location.href = href
+  else window.open(href, '_blank', 'noopener')
 }
 
 /** Ejecuta una línea y devuelve lo que se imprime (o null si no imprime nada). */
@@ -922,11 +962,11 @@ export function execute(line: string, ctx: Ctx): Render | null {
     case 'open':
     case 'xdg-open': {
       const key = arg.toLowerCase()
-      if (OPEN_TARGETS[key]) {
-        window.open(OPEN_TARGETS[key], '_blank', 'noopener')
+      if (Object.hasOwn(OPEN_TARGETS, key)) {
+        openLink(OPEN_TARGETS[key])
         return (env) => (
           <p>
-            {tr(env)('Abriendo', 'Opening')} <Ext href={OPEN_TARGETS[key]}>{OPEN_TARGETS[key].replace(/^(https:\/\/|mailto:)/, '')}</Ext>
+            {tr(env)('Abriendo', 'Opening')} <Ext href={OPEN_TARGETS[key]}>{OPEN_TARGETS[key].replace(/^(https:\/\/|mailto:|tel:)/, '')}</Ext>
           </p>
         )
       }
@@ -941,7 +981,7 @@ export function execute(line: string, ctx: Ctx): Render | null {
       }
       return (env) => (
         <Err>
-          open: {arg || '?'}: {tr(env)('prueba con', 'try')} github, linkedin, taskflow, email {tr(env)('o', 'or')} cv/cv-es.pdf
+          open: {arg || '?'}: {tr(env)('prueba con', 'try')} github, linkedin, email, phone {tr(env)('o', 'or')} cv/cv-es.pdf
         </Err>
       )
     }
@@ -978,15 +1018,20 @@ export function execute(line: string, ctx: Ctx): Render | null {
           ))}
         </div>
       )
-    case 'date':
+    case 'date': {
+      const at = new Date()
       return (env) => (
         <p>
-          {new Date().toLocaleString(env.lang === 'es' ? 'es-CO' : 'en-US', { timeZone: 'America/Bogota', dateStyle: 'full', timeStyle: 'medium' })}{' '}
+          {at.toLocaleString(env.lang === 'es' ? 'es-CO' : 'en-US', { timeZone: 'America/Bogota', dateStyle: 'full', timeStyle: 'medium' })}{' '}
           <Dim>(Neiva, UTC-5)</Dim>
         </p>
       )
-    case 'echo':
-      return () => <p className="whitespace-pre-wrap">{arg}</p>
+    }
+    case 'echo': {
+      // Como en una shell real: se respetan los espacios y se quitan las comillas de los extremos.
+      const text = line.trim().slice(rawName.length).trim().replace(/^(["'])(.*)\1$/, '$2')
+      return () => <p className="min-h-[1lh] break-words whitespace-pre-wrap">{text}</p>
+    }
     case 'theme':
     case 'themes':
     case 'color':
@@ -1035,8 +1080,9 @@ export function execute(line: string, ctx: Ctx): Render | null {
           </div>
         )
       let path = target.replace(/^https?:\/\/[^/]+/, '')
-      if (!path.startsWith('/')) path = '/' + path
-      return (env) => <Curl path={path} env={env} verbose={verbose} />
+      path = '/' + path.replace(/^\/+|\/+$/g, '')
+      const at = new Date()
+      return (env) => <Curl path={path} env={env} verbose={verbose} at={at} />
     }
     case 'git':
       if (args[0] === 'log') return (env) => <GitLog env={env} oneline={args.includes('--oneline')} />
@@ -1132,7 +1178,7 @@ export function execute(line: string, ctx: Ctx): Render | null {
 
 /** Autocompletado con Tab: devuelve la línea completada y las opciones si hay varias. */
 export function complete(line: string, cwd: string): { line: string; options: string[] } {
-  const parts = line.split(/\s+/)
+  const parts = line.trimStart().split(/\s+/)
   if (parts.length <= 1) {
     const matches = ALL_COMMAND_NAMES.filter((n) => n.startsWith(parts[0].toLowerCase()) && !n.startsWith('.'))
     if (matches.length === 1) return { line: matches[0] + ' ', options: [] }

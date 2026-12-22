@@ -22,11 +22,12 @@ export function Header() {
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id)
+        // Arriba del todo (#top) no se resalta ninguna.
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id === 'top' ? null : entry.target.id)
       },
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    SECTION_IDS.forEach((id) => {
+    ;['top', ...SECTION_IDS].forEach((id) => {
       const el = document.getElementById(id)
       if (el) io.observe(el)
     })
@@ -43,27 +44,28 @@ export function Header() {
   return (
     <header
       style={{ viewTransitionName: 'site-header' }}
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300 ${
-        scrolled || open ? 'border-b border-white/[0.06] bg-zinc-950/75 backdrop-blur-xl' : 'border-b border-transparent'
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-200 ${
+        scrolled || open ? 'border-line-strong bg-page' : 'border-transparent bg-band-sky'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="#top" className="group flex items-center gap-2 font-mono text-sm text-white" aria-label={c.name}>
-          <span className="grid size-8 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-emerald-400 transition-colors group-hover:border-emerald-400/40">
+        <a href="#top" className="group flex items-center gap-2 font-mono text-sm font-semibold text-ink" aria-label={c.name}>
+          <span className="grid size-8 place-items-center rounded-lg bg-accent text-page transition-colors group-hover:bg-ink">
             &gt;_
           </span>
           <span className="hidden sm:inline">
-            juan<span className="text-zinc-500">camilo</span>
+            juan<span className="text-accent">camilo</span>
           </span>
         </a>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t.mainNav}>
           {SECTION_IDS.map((id) => (
             <a
               key={id}
               href={`#${id}`}
-              className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
-                active === id ? 'bg-white/[0.06] text-white' : 'text-zinc-400 hover:text-white'
+              aria-current={active === id ? 'true' : undefined}
+              className={`rounded-md px-3 py-1.5 text-[15px] font-medium transition-colors ${
+                active === id ? 'bg-sky text-sky-ink' : 'text-body hover:text-ink'
               }`}
             >
               {t.nav[id]}
@@ -76,7 +78,7 @@ export function Header() {
           <LangSwitch variant="modern" />
           <button
             type="button"
-            className="grid size-9 cursor-pointer place-items-center rounded-full border border-white/10 text-zinc-300 lg:hidden"
+            className="grid size-9 cursor-pointer place-items-center rounded-lg border border-line-strong bg-surface text-ink lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? t.close : t.menu}
@@ -88,16 +90,16 @@ export function Header() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" className="border-t border-white/[0.06] px-5 pt-2 pb-5 lg:hidden" aria-label="Principal">
+        <nav id="mobile-nav" className="border-t border-line px-5 pt-2 pb-5 lg:hidden" aria-label={t.mainNav}>
           {SECTION_IDS.map((id) => (
             <a
               key={id}
               href={`#${id}`}
               onClick={() => setOpen(false)}
-              className="flex items-center justify-between border-b border-white/[0.05] py-3.5 text-zinc-200"
+              className="flex items-center justify-between border-b border-line py-3.5 font-medium text-ink last:border-b-0"
             >
               {t.nav[id]}
-              <span className="font-mono text-xs text-zinc-600">#{id}</span>
+              <span className="font-mono text-xs text-mute">#{id}</span>
             </a>
           ))}
         </nav>

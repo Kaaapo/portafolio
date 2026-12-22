@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { usePrefs } from '../../lib/prefs'
 import { LangSwitch, ModeSwitch } from '../Switches'
 import { applyTheme, clearTheme, savedTheme } from './themes'
@@ -13,7 +13,7 @@ type LogLine = { level: 'INFO' | 'WARN'; logger: string; msg: string }
 function bootLines(skillCount: number): LogLine[] {
   return [
     { level: 'INFO', logger: 'c.k.portfolio.PortfolioApplication', msg: 'Starting PortfolioApplication v1.0.0 using Java 21 with PID 1337' },
-    { level: 'INFO', logger: 'c.k.portfolio.PortfolioApplication', msg: 'No active profile set, falling back to 1 default profile: "recruiter"' },
+    { level: 'INFO', logger: 'c.k.portfolio.PortfolioApplication', msg: 'No active profile set, using default profile: "recruiter"' },
     { level: 'INFO', logger: 'c.k.p.experience.ExperienceRepository', msg: 'Found 3 positions [Freelance, Avantech, SIGMA]' },
     { level: 'INFO', logger: 'c.k.p.projects.ProjectRepository', msg: 'Found 2 projects [TaskFlow, Consultorio]' },
     { level: 'INFO', logger: 'c.k.p.skills.SkillRegistry', msg: `Registered ${skillCount} skills in 8 groups` },
@@ -22,14 +22,15 @@ function bootLines(skillCount: number): LogLine[] {
     { level: 'INFO', logger: 'c.k.p.cache.RedisCacheWarmer', msg: 'Redis cache warmed up for recurring queries' },
     { level: 'WARN', logger: 'c.k.p.coffee.CoffeeMonitor', msg: 'Coffee level below 30%. Refill recommended' },
     { level: 'INFO', logger: 'o.s.b.w.embedded.netty.NettyWebServer', msg: 'Netty started on port 443 (https)' },
-    { level: 'INFO', logger: 'c.k.portfolio.PortfolioApplication', msg: 'Started PortfolioApplication in 1.337 seconds (process running for 1.42)' },
+    { level: 'INFO', logger: 'c.k.portfolio.PortfolioApplication', msg: 'Started PortfolioApplication in 1.337 seconds' },
   ]
 }
 
 function timestamp(base: number, offset: number) {
   // Hora de Neiva (UTC-5) en formato ISO, como los logs de Spring Boot.
   const d = new Date(base + offset - 5 * 3600_000)
-  return d.toISOString().replace('Z', '-05:00')
+  const [date, time] = d.toISOString().replace('Z', '').split('T')
+  return { date: `${date}T`, time, zone: '-05:00' }
 }
 
 export default function TerminalView() {
@@ -57,6 +58,7 @@ export default function TerminalView() {
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const atBottom = useRef(true)
   const lastEntryRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
 
@@ -82,7 +84,12 @@ export default function TerminalView() {
 
   useEffect(() => {
     if (!booting) return
-    const onKey = () => skipBoot()
+    // `reboot` arranca con un Enter: esa misma pulsación (o su repetición) no debe saltarse el arranque.
+    const since = performance.now()
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.repeat || e.timeStamp <= since || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return
+      skipBoot()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [booting, skipBoot])
@@ -102,7 +109,13 @@ export default function TerminalView() {
     const last = lastEntryRef.current
     if (last && last.offsetHeight > box.clientHeight - 80) box.scrollTop = last.offsetTop - 12
     else box.scrollTop = box.scrollHeight
-  }, [entries, shownLogs])
+  }, [entries, shownLogs, showBoot])
+
+  // Al traducir el historial cambia su alto: si se estaba al final, se sigue al final.
+  useLayoutEffect(() => {
+    const box = scrollRef.current
+    if (box && atBottom.current) box.scrollTop = box.scrollHeight
+  }, [lang])
 
   const run = useCallback(
     (line: string, fromClick = false) => {
@@ -166,7 +179,7 @@ export default function TerminalView() {
         setHistIdx(idx)
         setInput(history[idx])
       }
-    } else if (e.key === 'Tab') {
+    } else if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault()
       const { line, options } = complete(input, cwd)
       setInput(line)
@@ -193,12 +206,15 @@ export default function TerminalView() {
       e.preventDefault()
       setEntries([])
       setShowBoot(false)
+      setLastCmd(null)
     } else if (e.key.toLowerCase() === 'c' && e.ctrlKey && !window.getSelection()?.toString()) {
       e.preventDefault()
       setEntries((prev) => [...prev, { id: nextId.current++, cwd, input: input + '^C', render: () => null }])
       setInput('')
+      setHistIdx(null)
     } else if (e.key === 'Escape') {
       setInput('')
+      setHistIdx(null)
     }
   }
 
@@ -212,7 +228,11 @@ export default function TerminalView() {
             ref={scrollRef}
             role="log"
             aria-live="polite"
-            className="term-scroll min-w-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"
+            className="term-scroll relative min-w-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6"
+            onScroll={(e) => {
+              const el = e.currentTarget
+              atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+            }}
             onClick={() => {
               if (booting) return skipBoot()
               if (!window.getSelection()?.toString()) focusInput()
@@ -223,15 +243,7 @@ export default function TerminalView() {
                 <Banner />
                 <div className="text-[12px] leading-5 sm:text-[13px]">
                   {lines.slice(0, shownLogs).map((l, i) => (
-                    <p key={i} className="term-line-in break-words">
-                      <span className="hidden text-term-dim md:inline">{timestamp(bootStart, i * 97)} </span>
-                      <span className={l.level === 'WARN' ? 'text-term-yellow' : 'text-term-green'}>{l.level === 'INFO' ? ' INFO' : ' WARN'}</span>
-                      <span className="hidden text-term-magenta md:inline"> 1</span>
-                      <span className="text-term-dim"> --- </span>
-                      <span className="hidden text-term-dim xl:inline">[portfolio] [main] </span>
-                      <span className="hidden text-term-cyan sm:inline">{l.logger.padEnd(38)} : </span>
-                      <span>{l.msg}</span>
-                    </p>
+                    <BootLine key={i} line={l} at={timestamp(bootStart, i * 97)} />
                   ))}
                   {booting && (
                     <p className="mt-2 text-term-dim">
@@ -244,14 +256,7 @@ export default function TerminalView() {
             )}
 
             {entries.map((entry, i) => (
-              <div key={entry.id} ref={i === entries.length - 1 ? lastEntryRef : undefined} className="term-line-in pb-3">
-                {entry.input !== null && (
-                  <p className="break-all">
-                    <Prompt cwd={entry.cwd} /> <span className="text-term-text">{entry.input}</span>
-                  </p>
-                )}
-                <div className="mt-1">{entry.render(env)}</div>
-              </div>
+              <EntryRow key={entry.id} entry={entry} env={env} ref={i === entries.length - 1 ? lastEntryRef : undefined} />
             ))}
 
             {!booting && (
@@ -299,6 +304,41 @@ export default function TerminalView() {
     </RunContext.Provider>
   )
 }
+
+/** Línea de log alineada en columnas: si el mensaje no cabe, continúa bajo sí mismo. */
+function BootLine({ line: l, at }: { line: LogLine; at: ReturnType<typeof timestamp> }) {
+  return (
+    <p className="term-line-in flex">
+      <span className="shrink-0 whitespace-pre">
+        <span className="hidden text-term-dim lg:inline">
+          <span className="hidden 2xl:inline">{at.date}</span>
+          {at.time}
+          <span className="hidden 2xl:inline">{at.zone}</span>{' '}
+        </span>
+        <span className={l.level === 'WARN' ? 'text-term-yellow' : 'text-term-green'}>{l.level}</span>
+        <span className="hidden text-term-magenta lg:inline"> 1</span>
+        <span className="text-term-dim"> --- </span>
+        <span className="hidden text-term-cyan md:inline">{l.logger.padEnd(37)}</span>
+        <span className="hidden text-term-dim md:inline"> : </span>
+      </span>
+      <span className="min-w-0 break-words">{l.msg}</span>
+    </p>
+  )
+}
+
+/** Memorizada: escribir en el prompt no vuelve a dibujar todo el historial. */
+const EntryRow = memo(function EntryRow({ entry, env, ref }: { entry: Entry; env: Env; ref?: Ref<HTMLDivElement> }) {
+  return (
+    <div ref={ref} className="term-line-in pb-3">
+      {entry.input !== null && (
+        <p className="break-all">
+          <Prompt cwd={entry.cwd} /> <span className="whitespace-pre-wrap text-term-text">{entry.input}</span>
+        </p>
+      )}
+      <div className="mt-1">{entry.render(env)}</div>
+    </div>
+  )
+})
 
 function Prompt({ cwd }: { cwd: string }) {
   return (
@@ -383,7 +423,7 @@ function Sidebar({ lang }: { lang: 'es' | 'en' }) {
       <Panel title={es ? 'estado' : 'status'}>
         <dl className="space-y-1">
           <div className="flex justify-between">
-            <dt className="text-term-dim">status</dt>
+            <dt className="text-term-dim">{es ? 'estado' : 'status'}</dt>
             <dd className="text-term-green">● open to work</dd>
           </div>
           <div className="flex justify-between">

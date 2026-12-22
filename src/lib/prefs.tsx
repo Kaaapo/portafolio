@@ -63,7 +63,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(MODE_KEY, mode)
     document.documentElement.dataset.mode = mode
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'terminal' ? '#07090d' : '#09090b')
+    // En la terminal, este color lo pone el tema elegido (applyTheme).
+    if (mode === 'modern') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1b2a44')
   }, [mode])
 
   const setMode = useCallback(
@@ -72,14 +73,14 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduce) {
         setModeState(next)
-        window.scrollTo(0, 0)
+        window.scrollTo({ top: 0, behavior: 'instant' })
         return
       }
       // La pantalla se "apaga", se cambia el modo a mitad de la animación y vuelve a encender.
       setSwitchingTo(next)
       window.setTimeout(() => {
         setModeState(next)
-        window.scrollTo(0, 0)
+        window.scrollTo({ top: 0, behavior: 'instant' })
       }, 380)
       window.setTimeout(() => setSwitchingTo(null), 900)
     },

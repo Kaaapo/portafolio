@@ -9,13 +9,14 @@ const TerminalView = lazy(() => import('./components/terminal/TerminalView'))
 export default function App() {
   const { mode, setMode, switchingTo } = usePrefs()
 
-  // Atajo: la tecla ` abre la terminal desde el modo moderno.
+  // Atajo: T abre la terminal desde el modo moderno. También sirve `, pero en teclados
+  // en español es una tecla muerta y el navegador no la reporta.
   useEffect(() => {
     if (mode !== 'modern') return
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, [contenteditable]')) return
-      if (e.key === '`' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if ((e.key === '`' || e.key.toLowerCase() === 't') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault()
         setMode('terminal')
       }

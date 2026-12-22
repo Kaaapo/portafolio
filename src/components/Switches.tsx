@@ -47,10 +47,10 @@ export function ModeSwitch({ variant, compact }: { variant: Variant; compact?: b
   }
 
   return (
-    <div role="group" aria-label={t.mode.label} className="relative flex rounded-full border border-white/10 bg-white/[0.03] p-0.5 text-xs">
+    <div role="group" aria-label={t.mode.label} className="relative flex rounded-lg border border-line-strong bg-surface p-0.5 text-xs">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white/10 transition-transform duration-300 ${mode === 'terminal' ? 'translate-x-full' : ''}`}
+        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-sky transition-transform duration-300 ${mode === 'terminal' ? 'translate-x-full' : ''}`}
       />
       {options.map(({ id, label, Icon }) => (
         <button
@@ -61,7 +61,7 @@ export function ModeSwitch({ variant, compact }: { variant: Variant; compact?: b
           onClick={() => setMode(id)}
           onMouseEnter={id === 'terminal' ? preloadTerminal : undefined}
           onFocus={id === 'terminal' ? preloadTerminal : undefined}
-          className={`relative z-10 flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 transition-colors ${mode === id ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`relative z-10 flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 transition-colors ${mode === id ? 'text-ink' : 'text-body hover:text-ink'}`}
         >
           <Icon className="size-3.5" aria-hidden="true" />
           <span className={compact ? 'sr-only' : 'hidden sm:inline'}>{label}</span>
@@ -98,10 +98,10 @@ export function LangSwitch({ variant }: { variant: Variant }) {
   }
 
   return (
-    <div role="group" aria-label={t.lang.label} className="relative flex rounded-full border border-white/10 bg-white/[0.03] p-0.5 text-xs font-medium">
+    <div role="group" aria-label={t.lang.label} className="relative flex rounded-lg border border-line-strong bg-surface p-0.5 text-xs font-medium">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white/10 transition-transform duration-300 ${lang === 'en' ? 'translate-x-full' : ''}`}
+        className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-sky transition-transform duration-300 ${lang === 'en' ? 'translate-x-full' : ''}`}
       />
       {langs.map((l) => (
         <button
@@ -109,7 +109,7 @@ export function LangSwitch({ variant }: { variant: Variant }) {
           type="button"
           aria-pressed={lang === l}
           onClick={() => setLang(l)}
-          className={`relative z-10 flex-1 cursor-pointer rounded-full px-2.5 py-1.5 uppercase transition-colors ${lang === l ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+          className={`relative z-10 flex-1 cursor-pointer rounded-md px-2.5 py-1.5 uppercase transition-colors ${lang === l ? 'text-ink' : 'text-body hover:text-ink'}`}
         >
           {l}
         </button>
